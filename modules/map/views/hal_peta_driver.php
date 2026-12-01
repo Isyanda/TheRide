@@ -3,43 +3,43 @@
 declare(strict_types=1);
 
 require_page_user('driver');
+$judulHalaman = 'Peta Pesanan';
+$butuhPeta = true;
+$halamanAktif = 'driver';
+require dirname(__DIR__, 3) . '/templates/kepala.php';
 ?>
-<!doctype html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Peta Pesanan - TawarJalan</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-    <link rel="stylesheet" href="assets/css/dasar.css">
-    <link rel="stylesheet" href="assets/css/komponen.css">
-    <link rel="stylesheet" href="assets/css/peta.css">
-</head>
-<body>
-<main class="page-shell">
-    <section class="panel">
-        <div class="panel-heading">
+<main class="split-workspace">
+    <aside class="sidebar-panel">
+        <div class="sidebar-title-row">
             <div>
+                <span class="loc-kicker">Halo, <?= e($_SESSION['pengguna']['nama'] ?? '') ?></span>
                 <h1>Peta pesanan</h1>
-                <p class="muted">Halo, <?= e($_SESSION['pengguna']['nama'] ?? '') ?>. Pesanan dalam radius 3 km.</p>
             </div>
+            <span class="dist-pill">Radius 3 km</span>
+        </div>
+
+        <div class="gps-bar">
+            <span id="location-status" role="status">Aktifkan lokasi agar pesanan terdekat muncul.</span>
             <div class="location-actions">
-                <button id="driver-location" class="button button-secondary" type="button">Aktifkan GPS</button>
-                <button id="choose-driver-location" class="button button-primary" type="button">Pilih lokasi di peta</button>
+                <button id="driver-location" class="button button-teal" style="padding:8px 12px;font-size:12.5px;" type="button">Aktifkan GPS</button>
+                <button id="choose-driver-location" class="button button-secondary" style="padding:8px 12px;font-size:12.5px;" type="button">Pilih lokasi di peta</button>
             </div>
         </div>
-        <nav class="page-links">
-            <span id="location-status" role="status">Aktifkan lokasi agar pesanan terdekat muncul.</span>
-            <form method="post" action="?m=akun&a=aksi_keluar">
-                <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
-                <button class="link-button" type="submit">Keluar</button>
-            </form>
-        </nav>
+
+        <div>
+            <h2 style="margin:0 0 10px;font-size:15px;">Pesanan sekitar</h2>
+            <div id="nearby-orders" class="order-list"></div>
+        </div>
+
+        <div>
+            <h2 style="margin:0 0 10px;font-size:15px;">Pesanan diterima</h2>
+            <div id="assigned-orders" class="order-list"></div>
+        </div>
+    </aside>
+
+    <section class="map-workspace">
+        <div class="map-floating-chip">Radius 3 km · Pesanan sekitar</div>
         <div id="driver-map" class="map map-large"></div>
-        <h2>Pesanan sekitar</h2>
-        <div id="nearby-orders" class="order-list"></div>
-        <h2>Pesanan diterima</h2>
-        <div id="assigned-orders" class="order-list"></div>
     </section>
 </main>
 <script>
@@ -52,5 +52,4 @@ require_page_user('driver');
 </script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="assets/js/polling_lokasi.js"></script>
-</body>
-</html>
+<?php require dirname(__DIR__, 3) . '/templates/kaki.php'; ?>

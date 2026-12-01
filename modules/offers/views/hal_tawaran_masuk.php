@@ -17,39 +17,48 @@ if ($order === null) {
     http_response_code(404);
     exit('Pesanan tidak ditemukan.');
 }
+
+$judulHalaman = 'Tawaran Driver';
+$butuhPeta = true;
+$halamanAktif = 'tawaran';
+require dirname(__DIR__, 3) . '/templates/kepala.php';
 ?>
-<!doctype html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Tawaran Driver - TawarJalan</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-    <link rel="stylesheet" href="assets/css/dasar.css">
-    <link rel="stylesheet" href="assets/css/komponen.css">
-    <link rel="stylesheet" href="assets/css/peta.css">
-</head>
-<body>
-<main class="page-shell">
-    <section class="panel">
-        <nav class="page-links">
-            <a href="?m=pesanan&a=riwayat">Kembali ke riwayat</a>
-            <form method="post" action="?m=akun&a=aksi_keluar">
-                <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
-                <button class="link-button" type="submit">Keluar</button>
-            </form>
-        </nav>
-        <h1>Tawaran dari driver</h1>
-        <p class="muted"><?= e($order['pickup_address'] ?? '') ?> &rarr; <?= e($order['destination_address'] ?? '') ?></p>
-        <p id="order-status" class="notice" role="status">Status pesanan: <?= e($order['status']) ?></p>
-        <div id="driver-map" class="map"></div>
+<main class="split-workspace">
+    <aside class="sidebar-panel">
+        <div class="sidebar-title-row">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <a class="button button-secondary" style="padding:7px 11px;font-size:13px;" href="?m=pesanan&a=riwayat" aria-label="Kembali ke riwayat">&larr;</a>
+                <h1>Tawaran dari driver</h1>
+            </div>
+        </div>
+
+        <div class="dark-summary">
+            <div class="dark-route"><?= e($order['pickup_address'] ?? '') ?> &rarr; <?= e($order['destination_address'] ?? '') ?></div>
+            <div class="dark-bottom">
+                <div>
+                    <span class="dark-label">Tawaranmu</span>
+                    <strong class="dark-price tabular">Rp <?= number_format((float) ($order['offered_fare'] ?? 0), 0, ',', '.') ?></strong>
+                </div>
+                <div style="text-align:right;">
+                    <span class="dark-label">Status</span>
+                    <strong id="order-status" style="font-size:13px;color:#fff;" role="status"><?= e($order['status']) ?></strong>
+                </div>
+            </div>
+        </div>
+
         <div id="offers" class="offer-list" data-order-id="<?= (int) $orderId ?>"></div>
         <p id="offers-message" class="form-message" role="status"></p>
-        <form id="cancel-order-form" method="post" action="?m=pesanan&a=aksi_batalkan">
+
+        <form id="cancel-order-form" method="post" action="?m=pesanan&a=aksi_batalkan" style="margin-top:auto;">
             <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
             <input type="hidden" name="order_id" value="<?= (int) $orderId ?>">
-            <button class="button button-secondary" type="submit">Batalkan pesanan</button>
+            <button class="link-button button-full" type="submit">Batalkan pesanan</button>
         </form>
+    </aside>
+
+    <section class="map-workspace">
+        <div class="map-floating-chip">Peta titik jemput, tujuan &amp; posisi driver</div>
+        <div id="driver-map" class="map map-large"></div>
     </section>
 </main>
 <script>
@@ -60,5 +69,4 @@ if ($order === null) {
 </script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="assets/js/tawar.js"></script>
-</body>
-</html>
+<?php require dirname(__DIR__, 3) . '/templates/kaki.php'; ?>
