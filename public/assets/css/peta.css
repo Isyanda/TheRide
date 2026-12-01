@@ -1,4 +1,54 @@
-.map { min-height: 280px; border-radius: 12px; overflow: hidden; margin-top: 16px; }
-.map-large { min-height: 440px; }
+/* Gaya kanvas peta Leaflet untuk Desktop Split Workspace & Mobile */
+.map-workspace {
+    position: relative;
+    background: #eae5d9;
+    border: 1px solid var(--warna-garis);
+    border-radius: 20px;
+    overflow: hidden;
+    min-height: 540px;
+    box-shadow: 0 10px 28px rgba(32, 38, 37, 0.06);
+}
+
+.map {
+    width: 100%;
+    height: 100%;
+    min-height: 540px;
+}
+
+.map-large {
+    min-height: 600px;
+}
+
+.map-floating-chip {
+    position: absolute;
+    top: 14px;
+    left: 54px;
+    z-index: 400;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid var(--warna-garis);
+    border-radius: 12px;
+    padding: 8px 13px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--warna-teks);
+    box-shadow: 0 6px 16px rgba(32, 38, 37, 0.12);
+    pointer-events: none;
+}
+
 .leaflet-container { font: inherit; }
 .map.selecting-location .leaflet-container { cursor: crosshair; }
+
+@media (max-width: 960px) {
+    .map-workspace,
+    .map,
+    .map-large {
+        min-height: 300px;
+        height: 300px;
+    }
+    .map-floating-chip {
+        left: 12px;
+        top: auto;
+        bottom: 12px;
+        font-size: 11.5px;
+    }
+}

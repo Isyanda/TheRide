@@ -1,16 +1,36 @@
-/* Gaya dasar aplikasi TawarJalan. */
+/* Gaya dasar aplikasi TheRide (TawarJalan). */
 :root {
     --warna-utama: #12756e;
+    --warna-utama-gelap: #0d5954;
+    --warna-utama-lembut: #e8f3f1;
     --warna-aksi: #e4572e;
+    --warna-aksi-hover: #cc4720;
+    --warna-aksi-lembut: #fdece6;
     --warna-latar: #f6f1e7;
+    --warna-latar-lembut: #faf7f1;
+    --warna-trek: #efe8da;
+    --warna-permukaan: #ffffff;
+    --warna-permukaan-hangat: #fffdf8;
+    --warna-gelap: #1d292b;
     --warna-teks: #202625;
-    --radius-kartu: 14px;
+    --warna-teks-sekunder: #68716f;
+    --warna-garis: #e4ddd0;
+    --warna-garis-input: #d4cdc0;
+    --radius-kartu: 18px;
 }
 
 * { box-sizing: border-box; }
-body {
+
+html, body {
     margin: 0;
+    padding: 0;
     color: var(--warna-teks);
     background: var(--warna-latar);
     font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
 }
+
+button, input, textarea, select { font: inherit; }
+a { color: var(--warna-utama); }
+.tabular { font-variant-numeric: tabular-nums; }
+.hidden { display: none !important; }
