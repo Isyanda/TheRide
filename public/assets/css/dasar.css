@@ -33,4 +33,4 @@ html, body {
 button, input, textarea, select { font: inherit; }
 a { color: var(--warna-utama); }
 .tabular { font-variant-numeric: tabular-nums; }
-.hidden { display: none !important; }
+.hidden, [hidden] { display: none !important; }

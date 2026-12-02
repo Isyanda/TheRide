@@ -21,9 +21,10 @@ require dirname(__DIR__, 3) . '/templates/kepala.php';
                     <span class="dot-teal"></span>
                     <div style="flex:1;min-width:0;">
                         <span class="loc-kicker">Jemput</span>
-                        <input class="loc-inline-input" name="pickup_address" placeholder="Contoh: Jl. Merdeka No. 12" required maxlength="255">
+                        <input class="loc-inline-input" name="pickup_address" placeholder="Alamat jemput" maxlength="255">
                     </div>
                 </div>
+                <button id="passenger-location" class="button button-secondary" style="padding:7px 11px;font-size:12px;white-space:nowrap;" type="button">Lokasi terkini</button>
             </div>
 
             <div class="loc-card">
@@ -31,7 +32,7 @@ require dirname(__DIR__, 3) . '/templates/kepala.php';
                     <span class="dot-orange"></span>
                     <div style="flex:1;min-width:0;">
                         <span class="loc-kicker">Tujuan</span>
-                        <input class="loc-inline-input" name="destination_address" placeholder="Contoh: Terminal Kota" required maxlength="255">
+                        <input class="loc-inline-input" name="destination_address" placeholder="Alamat tujuan" maxlength="255">
                     </div>
                 </div>
             </div>
@@ -46,15 +47,11 @@ require dirname(__DIR__, 3) . '/templates/kepala.php';
                 </div>
             </details>
 
-            <div class="estimate-strip">
-                <span id="route-estimate" class="muted" role="status">Klik peta untuk memilih titik jemput dan tujuan.</span>
-            </div>
-
             <div>
                 <label for="offered-fare-input">Berikan tawaran untuk driver (Rp)</label>
                 <div class="fare-stepper" style="margin-top:6px;">
                     <button id="fare-minus" class="step-btn" type="button" aria-label="Kurangi tarif">−</button>
-                    <input id="offered-fare-input" class="fare-input-big tabular" name="offered_fare" type="number" min="1" step="500" value="55000" required>
+                    <input id="offered-fare-input" class="fare-input-big tabular" name="offered_fare" type="number" min="1" step="1" value="55000" required>
                     <button id="fare-plus" class="step-btn" type="button" aria-label="Tambah tarif">+</button>
                 </div>
             </div>
