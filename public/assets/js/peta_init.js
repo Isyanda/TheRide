@@ -16,6 +16,9 @@
     var destinationMarker;
     var routeLine;
     var routeEstimate = document.getElementById('route-estimate');
+    function setEstimateText(text) {
+        if (routeEstimate) routeEstimate.textContent = text;
+    }
     var form = document.getElementById(window.TAWARJALAN.orderForm);
     var fields = {
         pickupLat: form.querySelector('[name="pickup_lat"]'),
@@ -23,6 +26,33 @@
         destinationLat: form.querySelector('[name="destination_lat"]'),
         destinationLng: form.querySelector('[name="destination_lng"]')
     };
+
+    function setPickupPoint(lat, lng, label) {
+        fields.pickupLat.value = Number(lat).toFixed(7);
+        fields.pickupLng.value = Number(lng).toFixed(7);
+        if (pickupMarker) map.removeLayer(pickupMarker);
+        pickupMarker = L.marker([lat, lng]).addTo(map).bindPopup(label || 'Lokasi jemput').openPopup();
+    }
+
+    var gpsBtn = document.getElementById('passenger-location');
+    if (gpsBtn) {
+        gpsBtn.addEventListener('click', function () {
+            if (!navigator.geolocation) {
+                setEstimateText('Browser ini tidak mendukung geolocation.');
+                return;
+            }
+            setEstimateText('Mengambil lokasi terkini...');
+            navigator.geolocation.getCurrentPosition(function (pos) {
+                var lat = pos.coords.latitude;
+                var lng = pos.coords.longitude;
+                setPickupPoint(lat, lng, 'Lokasi jemput (GPS)');
+                map.setView([lat, lng], 15);
+                setEstimateText('Titik jemput dari GPS terpasang. Klik peta untuk memilih tujuan.');
+            }, function () {
+                setEstimateText('Gagal mengambil lokasi GPS. Izinkan akses lokasi atau klik peta secara manual.');
+            }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 });
+        });
+    }
 
     map.on('click', function (event) {
         if (!fields.pickupLat.value || fields.destinationLat.value) {
@@ -65,14 +95,13 @@
                 routeLine = L.polyline(data.coordinates, {
                     color: '#12756e', weight: 4
                 }).addTo(map);
-                routeEstimate.textContent = 'Jarak garis lurus sekitar ' + data.distance_km
-                    + ' km; estimasi awal ' + data.duration_minutes + ' menit (belum mengikuti jalan).';
+                setEstimateText(data.distance_km + ' km · ± ' + data.duration_minutes + ' menit');
             }).catch(function () {
                 routeLine = L.polyline([
                     [Number(fields.pickupLat.value), Number(fields.pickupLng.value)],
                     [event.latlng.lat, event.latlng.lng]
                 ], { color: '#12756e', weight: 4 }).addTo(map);
-                routeEstimate.textContent = 'Rute perkiraan ditampilkan sebagai garis lurus.';
+                setEstimateText('Rute perkiraan ditampilkan.');
             });
         }
     });

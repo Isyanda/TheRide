@@ -12,12 +12,20 @@ if (!request_method('POST')) {
 
 $passengerId = require_api_user('passenger');
 require_csrf();
-$pickupAddress = post_string('pickup_address', 255);
-$destinationAddress = post_string('destination_address', 255);
 $pickupLat = post_float('pickup_lat', -90, 90);
 $pickupLng = post_float('pickup_lng', -180, 180);
 $destinationLat = post_float('destination_lat', -90, 90);
 $destinationLng = post_float('destination_lng', -180, 180);
+$pickupAddress = trim((string) ($_POST['pickup_address'] ?? ''));
+if ($pickupAddress === '') {
+    $pickupAddress = sprintf('Titik jemput (%.5f, %.5f)', $pickupLat, $pickupLng);
+}
+$pickupAddress = substr($pickupAddress, 0, 255);
+$destinationAddress = trim((string) ($_POST['destination_address'] ?? ''));
+if ($destinationAddress === '') {
+    $destinationAddress = sprintf('Titik tujuan (%.5f, %.5f)', $destinationLat, $destinationLng);
+}
+$destinationAddress = substr($destinationAddress, 0, 255);
 $offeredFare = post_float('offered_fare', 1, 100000000);
 $note = isset($_POST['note']) ? trim((string) $_POST['note']) : null;
 $note = $note === '' ? null : substr($note, 0, 500);
