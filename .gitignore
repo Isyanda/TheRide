@@ -1,5 +1,6 @@
 # Konfigurasi lokal yang berisi kredensial
-/config/basisdata.php
+/konfigurasi/basisdata.php
+/konfigurasi/google.php
 
 # File sementara dan log
 *.log
@@ -15,3 +16,7 @@ Thumbs.db
 # Dependency hasil instalasi lokal (jika kelak digunakan)
 /vendor/
 /node_modules/
+
+# Unggahan pengguna (foto profil & dokumen verifikasi driver)
+/publik/unggah/
+/unggah_privat/
