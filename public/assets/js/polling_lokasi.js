@@ -8,6 +8,8 @@
     var locationStatus = document.getElementById('location-status');
     var locationButton = document.getElementById('driver-location');
     var chooseLocationButton = document.getElementById('choose-driver-location');
+    var onlineToggle = document.getElementById('driver-online-toggle');
+    var onlineLabel = document.getElementById('driver-online-label');
     if (!mapElement || !ordersElement || !assignedElement || !window.L) return;
 
     var map = L.map(mapElement).setView([-6.2, 106.816666], 12);
@@ -195,7 +197,11 @@
             drawOrderMarkers(data.orders);
             ordersElement.replaceChildren();
             assignedElement.replaceChildren();
-            if (data.orders.length === 0) text(ordersElement, 'p', 'muted', 'Belum ada pesanan di sekitar.');
+            if (data.is_online === false) {
+                text(ordersElement, 'p', 'muted', 'Anda sedang Offline. Aktifkan status Online untuk melihat pesanan sekitar.');
+            } else if (data.orders.length === 0) {
+                text(ordersElement, 'p', 'muted', 'Belum ada pesanan di sekitar.');
+            }
             if (data.assigned_orders.length === 0) text(assignedElement, 'p', 'muted', 'Belum ada pesanan yang diterima.');
             data.orders.forEach(function (order) { ordersElement.appendChild(buildSearchCard(order)); });
             data.assigned_orders.forEach(function (order) { assignedElement.appendChild(buildAssignedCard(order)); });
@@ -253,6 +259,36 @@
         mapElement.classList.remove('selecting-location');
         saveLocation(event.latlng.lat, event.latlng.lng, 'Lokasi peta');
     });
+
+    if (onlineToggle && onlineLabel) {
+        onlineToggle.addEventListener('click', function () {
+            var nextOnline = onlineToggle.dataset.online !== '1';
+            var body = new FormData();
+            body.append('is_online', nextOnline ? '1' : '0');
+            onlineToggle.disabled = true;
+            post({ module: 'driver', name: 'aksi_status' }, body)
+                .then(function (res) {
+                    var active = Boolean(res.is_online);
+                    onlineToggle.dataset.online = active ? '1' : '0';
+                    onlineToggle.classList.toggle('offline', !active);
+                    onlineLabel.textContent = active ? 'Online' : 'Offline';
+                    locationStatus.textContent = res.message;
+                    if (!active) {
+                        drawOrderMarkers([]);
+                        ordersElement.replaceChildren();
+                        text(ordersElement, 'p', 'muted', 'Anda sedang Offline. Aktifkan status Online untuk melihat pesanan sekitar.');
+                    } else {
+                        loadOrders();
+                    }
+                })
+                .catch(function (error) {
+                    locationStatus.textContent = error.message;
+                })
+                .finally(function () {
+                    onlineToggle.disabled = false;
+                });
+        });
+    }
 
     window.setInterval(loadOrders, 10000);
 })();

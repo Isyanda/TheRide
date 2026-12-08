@@ -16,6 +16,13 @@
     var destinationMarker;
     var routeLine;
     var routeEstimate = document.getElementById('route-estimate');
+    var referenceBox = document.getElementById('reference-fare-box');
+    var referenceText = document.getElementById('reference-fare-text');
+    var fareInput = form ? form.querySelector('[name="offered_fare"]') : null;
+    var fareEdited = false;
+    if (fareInput) {
+        fareInput.addEventListener('input', function () { fareEdited = true; });
+    }
     function setEstimateText(text) {
         if (routeEstimate) routeEstimate.textContent = text;
     }
@@ -95,6 +102,13 @@
                 routeLine = L.polyline(data.coordinates, {
                     color: '#12756e', weight: 4
                 }).addTo(map);
+                if (referenceBox && referenceText && data.reference_fare) {
+                    referenceText.textContent = 'Rp ' + Number(data.reference_fare).toLocaleString('id-ID');
+                    referenceBox.classList.remove('hidden');
+                }
+                if (fareInput && !fareEdited && data.reference_fare) {
+                    fareInput.value = data.reference_fare;
+                }
                 setEstimateText(data.distance_km + ' km · ± ' + data.duration_minutes + ' menit');
             }).catch(function () {
                 routeLine = L.polyline([

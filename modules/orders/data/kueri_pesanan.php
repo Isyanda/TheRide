@@ -111,7 +111,7 @@ function status_pesanan_penumpang(mysqli $db, int $orderId, int $passengerId): a
     $query = $db->prepare(
         'SELECT ord.id, ord.status, ord.offered_fare, ord.selected_driver_id,
                 ord.pickup_address, ord.destination_address, ord.pickup_lat, ord.pickup_lng,
-                ord.destination_lat, ord.destination_lng,
+                ord.destination_lat, ord.destination_lng, ord.created_at,
                 u.name AS driver_name, dl.latitude AS driver_latitude,
                 dl.longitude AS driver_longitude, v.brand, v.model, v.color, v.plate_number
          FROM orders ord
