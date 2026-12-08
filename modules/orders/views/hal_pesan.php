@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_page_user('passenger');
+require_once dirname(__DIR__, 3) . '/modules/map/views/bagian_peta.php';
 $judulHalaman = 'Buat Pesanan';
 $butuhPeta = true;
 $halamanAktif = 'pesan';
@@ -47,6 +48,13 @@ require dirname(__DIR__, 3) . '/templates/kepala.php';
                 </div>
             </details>
 
+            <div id="reference-fare-box" class="estimate-strip hidden">
+                <div>
+                    <span class="loc-kicker">Tarif acuan</span>
+                    <strong id="reference-fare-text" class="tabular">-</strong>
+                </div>
+            </div>
+
             <div>
                 <label for="offered-fare-input">Berikan tawaran untuk driver (Rp)</label>
                 <div class="fare-stepper" style="margin-top:6px;">
@@ -66,10 +74,7 @@ require dirname(__DIR__, 3) . '/templates/kepala.php';
         </form>
     </aside>
 
-    <section class="map-workspace">
-        <div class="map-floating-chip">Klik peta untuk memilih titik jemput (A) lalu tujuan (B)</div>
-        <div id="order-map" class="map"></div>
-    </section>
+    <?php render_wadah_peta('order-map', 'Klik peta untuk memilih titik jemput (A) lalu tujuan (B)'); ?>
 </main>
 <script>
     window.TAWARJALAN = {

@@ -2,7 +2,14 @@
 
 declare(strict_types=1);
 
-require_page_user('driver');
+$driverId = require_page_user('driver');
+require_once dirname(__DIR__, 3) . '/modules/driver/data/kueri_driver.php';
+require_once dirname(__DIR__, 3) . '/modules/map/views/bagian_peta.php';
+/** @var mysqli $db */
+$db = require dirname(__DIR__, 3) . '/core/koneksi.php';
+$statusDriver = ambil_status_driver($db, $driverId);
+$isOnline = $statusDriver['is_online'];
+
 $judulHalaman = 'Peta Pesanan';
 $butuhPeta = true;
 $halamanAktif = 'driver';
@@ -15,11 +22,14 @@ require dirname(__DIR__, 3) . '/templates/kepala.php';
                 <span class="loc-kicker">Halo, <?= e($_SESSION['pengguna']['nama'] ?? '') ?></span>
                 <h1>Peta pesanan</h1>
             </div>
-            <span class="dist-pill">Radius 3 km</span>
+            <button id="driver-online-toggle" class="online-pill <?= $isOnline ? '' : 'offline' ?>" type="button" data-online="<?= $isOnline ? '1' : '0' ?>">
+                <span id="driver-online-label"><?= $isOnline ? 'Online' : 'Offline' ?></span>
+                <span class="switch-track"><span class="switch-knob"></span></span>
+            </button>
         </div>
 
         <div class="gps-bar">
-            <span id="location-status" role="status">Aktifkan lokasi agar pesanan terdekat muncul.</span>
+            <span id="location-status" role="status"><?= $isOnline ? 'Aktifkan lokasi agar pesanan terdekat muncul.' : 'Status Anda sedang Offline.' ?></span>
             <div class="location-actions">
                 <button id="driver-location" class="button button-teal" style="padding:8px 12px;font-size:12.5px;" type="button">Aktifkan GPS</button>
                 <button id="choose-driver-location" class="button button-secondary" style="padding:8px 12px;font-size:12.5px;" type="button">Pilih lokasi di peta</button>
@@ -37,16 +47,14 @@ require dirname(__DIR__, 3) . '/templates/kepala.php';
         </div>
     </aside>
 
-    <section class="map-workspace">
-        <div class="map-floating-chip">Radius 3 km · Pesanan sekitar</div>
-        <div id="driver-map" class="map map-large"></div>
-    </section>
+    <?php render_wadah_peta('driver-map', 'Radius 3 km · Pesanan sekitar', 'map-large'); ?>
 </main>
 <script>
     window.TAWARJALAN = {
         driverMap: 'driver-map',
         nearbyOrders: 'nearby-orders',
         assignedOrders: 'assigned-orders',
+        isOnline: <?= $isOnline ? 'true' : 'false' ?>,
         csrf: <?= json_encode(csrf_token(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>
     };
 </script>

@@ -27,14 +27,19 @@ function ambil_id_tawaran(mysqli $db, int $orderId, int $driverId): int
 
 function daftar_tawaran(mysqli $db, int $orderId, int $passengerId): array
 {
+    require_once dirname(__DIR__, 2) . '/driver/data/kueri_driver.php';
+    pastikan_tabel_profil_driver($db);
+
     $query = $db->prepare(
         'SELECT o.id, o.order_id, o.driver_id, o.fare, o.status, o.created_at,
                 u.name AS driver_name, v.brand, v.model, v.plate_number, v.color,
+                COALESCE(dp.rating, 4.80) AS rating,
                 dl.latitude, dl.longitude
          FROM offers o
          JOIN orders ord ON ord.id = o.order_id AND ord.passenger_id = ?
          JOIN users u ON u.id = o.driver_id
          LEFT JOIN vehicles v ON v.driver_id = o.driver_id
+         LEFT JOIN driver_profiles dp ON dp.driver_id = o.driver_id
          LEFT JOIN driver_locations dl ON dl.driver_id = o.driver_id
               AND dl.updated_at >= CURRENT_TIMESTAMP - INTERVAL 5 MINUTE
          WHERE o.order_id = ? ORDER BY o.fare ASC, o.created_at ASC'

@@ -43,6 +43,8 @@
     if (!offersElement || !config.orderId) return;
 
     var statusElement = document.getElementById('order-status');
+    var countdownElement = document.getElementById('offer-countdown');
+    var timerLabelElement = document.getElementById('offer-timer-label');
     var messageElement = document.getElementById('offers-message');
     var cancelForm = document.getElementById('cancel-order-form');
     var map = null;
@@ -50,6 +52,26 @@
     var pickupMarker = null;
     var destinationMarker = null;
     var routeLine = null;
+    var offerMarkers = {};
+    var currentOrderStatus = 'searching';
+    var createdAtMs = config.orderCreatedAt ? Date.parse(String(config.orderCreatedAt).replace(' ', 'T')) : Date.now();
+    var timeoutSeconds = Number(config.offerTimeoutSeconds || 120);
+
+    function updateCountdown() {
+        if (!countdownElement) return;
+        if (currentOrderStatus !== 'searching') {
+            if (timerLabelElement) timerLabelElement.textContent = 'Status';
+            countdownElement.textContent = currentOrderStatus === 'cancelled' ? 'Batal' : 'Aktif';
+            return;
+        }
+        var elapsed = Math.max(0, Math.floor((Date.now() - createdAtMs) / 1000));
+        var remaining = Math.max(0, timeoutSeconds - elapsed);
+        var mins = String(Math.floor(remaining / 60)).padStart(2, '0');
+        var secs = String(remaining % 60).padStart(2, '0');
+        countdownElement.textContent = mins + ':' + secs;
+    }
+    updateCountdown();
+    window.setInterval(updateCountdown, 1000);
     if (window.L && document.getElementById('driver-map')) {
         map = L.map('driver-map').setView([-6.2, 106.816666], 12);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -85,6 +107,11 @@
 
     function render(data) {
         var order = data.order;
+        currentOrderStatus = order.status;
+        if (order.created_at) {
+            createdAtMs = Date.parse(String(order.created_at).replace(' ', 'T'));
+        }
+        updateCountdown();
         statusElement.textContent = statusLabels[order.status] || order.status;
         cancelForm.hidden = !['searching', 'accepted'].includes(order.status);
 
@@ -126,27 +153,63 @@
         if (order.status === 'searching' && data.offers.length === 0) {
             addText(offersElement, 'p', 'muted', 'Belum ada driver yang mengirim tawaran. Halaman akan memperbarui otomatis.');
         }
+        Object.keys(offerMarkers).forEach(function (id) {
+            if (map) map.removeLayer(offerMarkers[id]);
+        });
+        offerMarkers = {};
+
         data.offers.forEach(function (offer) {
             var card = document.createElement('article');
             card.className = 'offer-card';
             var heading = document.createElement('header');
-            addText(heading, 'strong', '', offer.driver_name);
-            addText(heading, 'span', 'price', 'Rp ' + Number(offer.fare).toLocaleString('id-ID'));
-            card.appendChild(heading);
+            var infoWrap = document.createElement('div');
+            addText(infoWrap, 'strong', '', offer.driver_name);
+            var ratingText = offer.rating ? Number(offer.rating).toFixed(1).replace('.', ',') : '4,8';
             var vehicle = [offer.brand, offer.model, offer.color, offer.plate_number]
                 .filter(Boolean).join(' · ');
-            addText(card, 'p', '', vehicle || 'Informasi kendaraan belum diisi.');
+            addText(infoWrap, 'div', 'muted', '★ ' + ratingText + ' · ' + (vehicle || 'Kendaraan belum diisi'));
+            heading.appendChild(infoWrap);
+
+            var priceWrap = document.createElement('div');
+            priceWrap.style.textAlign = 'right';
+            addText(priceWrap, 'span', 'price tabular', 'Rp ' + Number(offer.fare).toLocaleString('id-ID'));
             if (offer.latitude && offer.longitude) {
                 var km = distanceKm(
                     Number(order.pickup_lat), Number(order.pickup_lng),
                     Number(offer.latitude), Number(offer.longitude)
                 );
-                addText(card, 'p', 'muted', 'Sekitar ' + km.toFixed(1) + ' km dari titik jemput');
+                var etaMin = Math.max(1, Math.round((km / 30) * 60));
+                addText(priceWrap, 'div', 'muted', 'jemput ' + etaMin + ' menit (' + km.toFixed(1) + ' km)');
+                if (map) {
+                    var marker = L.marker([Number(offer.latitude), Number(offer.longitude)])
+                        .addTo(map)
+                        .bindPopup(offer.driver_name + ' · Rp ' + Number(offer.fare).toLocaleString('id-ID'));
+                    offerMarkers[String(offer.id)] = marker;
+                }
             }
+            heading.appendChild(priceWrap);
+            card.appendChild(heading);
+
             if (offer.status === 'selected') {
                 addText(card, 'p', 'notice', 'Driver ini dipilih.');
             } else if (order.status === 'searching' && offer.status === 'pending') {
-                var choose = addText(card, 'button', 'button button-primary', 'Pilih driver');
+                var btnRow = document.createElement('div');
+                btnRow.className = 'grid-2';
+                btnRow.style.marginTop = '10px';
+
+                var locate = addText(btnRow, 'button', 'button button-secondary', 'Lihat di peta');
+                locate.type = 'button';
+                locate.addEventListener('click', function () {
+                    var targetMarker = offerMarkers[String(offer.id)];
+                    if (map && targetMarker) {
+                        map.setView(targetMarker.getLatLng(), 15);
+                        targetMarker.openPopup();
+                    } else {
+                        showMessage(messageElement, 'Lokasi driver ini belum tersedia di peta.', true);
+                    }
+                });
+
+                var choose = addText(btnRow, 'button', 'button button-primary', 'Pilih driver');
                 choose.type = 'button';
                 choose.addEventListener('click', function () {
                     var body = new FormData();
@@ -163,6 +226,7 @@
                         showMessage(messageElement, error.message, true);
                     });
                 });
+                card.appendChild(btnRow);
             }
             offersElement.appendChild(card);
         });

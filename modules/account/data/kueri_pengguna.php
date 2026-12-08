@@ -64,3 +64,11 @@ function ambil_pengguna_untuk_sesi(mysqli $db, int $userId): array|null
 
     return $user ?: null;
 }
+
+/** Memperbarui nama dan email pengguna. */
+function perbarui_profil_pengguna(mysqli $db, int $userId, string $name, string $email): void
+{
+    $query = $db->prepare('UPDATE users SET name = ?, email = ? WHERE id = ?');
+    $query->bind_param('ssi', $name, $email, $userId);
+    $query->execute();
+}
